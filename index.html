@@ -485,7 +485,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}
 <section class="hal" id="hal-2"><div class="wrap"><div class="blok">
   <div class="bab"><span class="bab-n">02</span><span class="bab-l">Ritme per bulan</span><span class="bab-g"></span></div>
   <div class="atas"><h2 id="h2"></h2>
-    <div class="seg" id="segBln" role="group" aria-label="Pilih metode pelatihan"><button aria-pressed="true" data-m="semua">Semua</button><button aria-pressed="false" data-m="PJJ">PJJ</button><button aria-pressed="false" data-m="E-Learning">E-Learning</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="segThnB" role="group" aria-label="Pilih tahun"><button aria-pressed="true" data-m="dua">2026 &amp; 2027</button><button aria-pressed="false" data-m="2026">2026</button><button aria-pressed="false" data-m="2027">2027</button></div><div class="seg" id="segBln" role="group" aria-label="Pilih metode pelatihan"><button aria-pressed="true" data-m="semua">Semua</button><button aria-pressed="false" data-m="PJJ">PJJ</button><button aria-pressed="false" data-m="E-Learning">E-Learning</button></div></div></div>
   <div class="kol" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)">
     <div class="isi muncul"><div class="ktbaris rkaki"><p class="kt muted" style="font-size:12.5px;font-weight:400">Angkatan yang dimulai tiap bulan, 2026 dan 2027</p><div class="leg"><span style="--d:1.2s"><i class="sw" style="background:var(--main2)"></i>2026</span><span style="--d:1.35s"><i class="sw" style="background:var(--main)"></i>2027</span></div></div><div class="bln" id="bln"></div></div>
     <div class="isi muncul wawasan" id="wawasan2"></div>
@@ -619,10 +619,14 @@ const p26 = puncak(b26), p27 = puncak(b27), s26 = sepi(b26), s27 = sepi(b27), q2
 $("#h2").innerHTML = Hs(p26 === p27 ? `${BLN[p26]} jadi bulan tersibuk, Desember untuk evaluasi dan persiapan` : `Puncak kegiatan bergeser dari ${BLN[p26]} (2026) ke ${BLN[p27]} (2027)`);
 const B26 = b26, B27 = b27;
 const bulanAggM = (y, m) => { const a = Array.from({ length: 12 }, () => ({ n: 0, p: 0 })); rows[y].forEach(r => { if (r.met === m) a[+r.m.slice(5, 7) - 1].n++; }); return a; };
-let metB = "semua";
+let metB = "semua", thnB = "dua";
 const gambarBln = () => { const b26 = metB === "semua" ? B26 : bulanAggM("2026", metB), b27 = metB === "semua" ? B27 : bulanAggM("2027", metB);
-const mxB = Math.max(1, ...b26.map(x => x.n), ...b27.map(x => x.n));
-$("#bln").innerHTML = BLNP.map((nm, i) => `<div class="bk${i === p26 ? " sorot puncak" : i === 11 ? " sorot jeda" : ""}" data-tip="<b>${BLN[i]}</b>2026: ${b26[i].n} angkatan<br>2027: ${b27[i].n} angkatan"><div class="bp"><i class="bb b26" style="height:${(100 * b26[i].n / mxB).toFixed(1)}%;--d:${(.15 + i * .07).toFixed(2)}s"><em>${Hs(b26[i].n || "")}</em></i><i class="bb b27" style="height:${(100 * b27[i].n / mxB).toFixed(1)}%;--d:${(.2 + i * .07).toFixed(2)}s"><em>${Hs(b27[i].n || "")}</em></i></div><span class="bl" style="--d:${(.15 + i * .07).toFixed(2)}s">${nm}</span></div>`).join("");
+const mxB = Math.max(1, ...(thnB !== "2027" ? b26.map(x => x.n) : []), ...(thnB !== "2026" ? b27.map(x => x.n) : []));
+const t26 = thnB !== "2027", t27 = thnB !== "2026";
+const bar = (L, k, dd, i) => `<i class="bb b${k}" style="height:${(100 * L[i].n / mxB).toFixed(1)}%;--d:${(dd + i * .07).toFixed(2)}s"><em>${Hs(L[i].n || "")}</em></i>`;
+$("#bln").innerHTML = BLNP.map((nm, i) => `<div class="bk${i === p26 ? " sorot puncak" : i === 11 ? " sorot jeda" : ""}" data-tip="<b>${BLN[i]}</b>${[t26 ? `2026: ${b26[i].n} angkatan` : "", t27 ? `2027: ${b27[i].n} angkatan` : ""].filter(Boolean).join("<br>")}"><div class="bp">${t26 ? bar(b26, 26, .15, i) : ""}${t27 ? bar(b27, 27, .2, i) : ""}</div><span class="bl" style="--d:${(.15 + i * .07).toFixed(2)}s">${nm}</span></div>`).join("");
+$$("#hal-2 .leg span").forEach((s, j) => s.style.display = (j === 0 ? t26 : t27) ? "" : "none");
+const ktB = $("#hal-2 .ktbaris .kt"); if (ktB) ktB.textContent = `Angkatan${metB === "semua" ? "" : " " + metB} yang dimulai tiap bulan, ${thnB === "dua" ? "2026 dan 2027" : thnB}`;
 pasangTip($("#bln"), ".bk"); };
 gambarBln();
 const w2 = [
@@ -742,6 +746,7 @@ if (mob) $$(".hal .blok").forEach(b => { const kartu = $$(".kol>.isi", b); if (k
 
 gambarDonut(); gambarSiapa(); gambarProg(); gambarDaftar();
 pasangSeg("#segSiapa", (m) => { modeS = m; gambarSiapa(); ulangIsi($("#hal-3 .blok")); });
+pasangSeg("#segThnB", (m) => { thnB = m; gambarBln(); ulangIsi($("#hal-2 .blok")); });
 pasangSeg("#segBln", (m) => { metB = m; gambarBln(); isiW2(); ulangIsi($("#hal-2 .blok")); });
 pasangSeg("#segTimD", (m) => { timD = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
 pasangSeg("#segDaftar", (m) => { tahunL = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
