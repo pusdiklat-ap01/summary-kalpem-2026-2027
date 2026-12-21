@@ -444,6 +444,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}
 @media (max-width:700px) and (max-height:700px){.blok-mini .wawasan{gap:14px!important}}
 .donut-grid.dua{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .donut-grid.dua .donut{justify-content:flex-start;gap:12px}
+.bk.puncak .bl,.bk.jeda .bl{font-weight:800;font-size:14px;letter-spacing:.02em}.bk.puncak .bl{color:var(--main)}.bk.jeda .bl{color:var(--gold)}
+@media (max-width:700px){.bk.puncak .bl,.bk.jeda .bl{font-size:11.5px}}
 #rankSiapa.gulir{justify-content:flex-start;gap:clamp(8px,1.5vh,13px);padding-right:10px;--pudar:44px}
 .donut-grid.dua .donut .ring{flex:none;width:clamp(180px,calc(38vh / var(--z)),260px);height:clamp(180px,calc(38vh / var(--z)),260px)}
 @media (max-width:700px){.donut-grid.dua{grid-template-columns:1fr}.donut-grid.dua .donut{grid-template-columns:150px minmax(0,1fr)}.donut-grid.dua .donut .ring{width:150px;height:150px}}
@@ -482,7 +484,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}
 <!-- 02 RITME -->
 <section class="hal" id="hal-2"><div class="wrap"><div class="blok">
   <div class="bab"><span class="bab-n">02</span><span class="bab-l">Ritme per bulan</span><span class="bab-g"></span></div>
-  <h2 id="h2"></h2>
+  <div class="atas"><h2 id="h2"></h2>
+    <div class="seg" id="segBln" role="group" aria-label="Pilih metode pelatihan"><button aria-pressed="true" data-m="semua">Semua</button><button aria-pressed="false" data-m="PJJ">PJJ</button><button aria-pressed="false" data-m="E-Learning">E-Learning</button></div></div>
   <div class="kol" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)">
     <div class="isi muncul"><div class="ktbaris rkaki"><p class="kt muted" style="font-size:12.5px;font-weight:400">Angkatan yang dimulai tiap bulan, 2026 dan 2027</p><div class="leg"><span style="--d:1.2s"><i class="sw" style="background:var(--main2)"></i>2026</span><span style="--d:1.35s"><i class="sw" style="background:var(--main)"></i>2027</span></div></div><div class="bln" id="bln"></div></div>
     <div class="isi muncul wawasan" id="wawasan2"></div>
@@ -528,7 +531,7 @@ const D = JSON.parse(document.getElementById("data").textContent);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rb = (n) => Math.round(n).toLocaleString("id-ID");
 const H = (n) => `<span class="hitung" data-n="${n}" style="all:unset;font:inherit;color:inherit">0</span>`;
-const Hs = (s) => { const m = String(s).match(/^(\d[\d.]*)(?:,(\d+))?(.*)$/); if (!m) return s; const dec = m[2] ? m[2].length : 0, v = parseFloat(m[1].replace(/\./g, "") + (dec ? "." + m[2] : "")); return `<span class="hitung" data-n="${v}" data-dec="${dec}" style="all:unset;font:inherit;color:inherit">0</span>${m[3]}`; };
+const Hs = (s) => String(s).replace(/(?<![A-Za-z\d.,])\d+(?:\.\d{3})*(?:,\d+)?/g, (m) => { if (/^20\d\d$/.test(m)) return m; const p = m.split(","), dec = p[1] ? p[1].length : 0, v = parseFloat(p[0].replace(/\./g, "") + (dec ? "." + p[1] : "")); return `<span class="hitung" data-n="${v}" data-dec="${dec}" style="all:unset;font:inherit;color:inherit">0</span>`; });
 const fm = (n, v) => +n.dataset.dec ? v.toLocaleString("id-ID", { minimumFractionDigits: +n.dataset.dec, maximumFractionDigits: +n.dataset.dec }) : rb(v);
 const pct = (a, b, d = 0) => (b ? (100 * a / b) : 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
 const lrPct = (vals, tot) => { const raw = vals.map(v => 100 * v / tot), f = raw.map(Math.floor); let s = 100 - f.reduce((a, b) => a + b, 0); raw.map((r, i) => [r - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (s > 0) { f[i]++; s--; } }); return f; };
@@ -555,7 +558,7 @@ const BLNP = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Ok
 
 /* ---------- landing ---------- */
 $("#judulH1").textContent = "Pelatihan apa yang diselenggarakan AP01 di 2026 dan 2027?";
-$("#lede").textContent = `Angkatan pelatihan Tim Kerja AP01 di Kalender Pembelajaran (Kalpem) Pusdiklat AP: 2026 (Revisi 28) dan 2027 (tentatif), termasuk yang diselenggarakan BDK.\nData s.d. ${tglData}.`;
+$("#lede").textContent = `Angkatan pelatihan Tim Kerja AP01 di Kalender Pembelajaran (Kalpem) Pusdiklat AP: 2026 (Revisi 28) dan rencana 2027, termasuk yang diselenggarakan BDK.\nData s.d. ${tglData}.`;
 $("#heroAngka").style.setProperty("--d", "1.15s");
 $("#heroAngka").innerHTML = [[H(T26.n), "angkatan pelatihan<br>di 2026"], [H(T27.n), "rencana angkatan pelatihan<br>di 2027"], [H(new Set(rows["2027"].map(r => r.nama.toLowerCase().replace(/\s+/g, " ").trim())).size), "program pelatihan<br>di 2027"]]
   .map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join("");
@@ -576,7 +579,7 @@ const aturLanding = () => { const tunda = (s, ms) => { const n = $("#judul " + s
   tunda(".eyebrow", 0); tunda(".emas", tGaris); tunda(".hint", tBeres + 2000); };
 aturLanding(); document.fonts && document.fonts.ready.then(aturLanding);
 
-const kartuW = (w) => `<div class="${w.c || ""}"><div class="wj">${w.l}</div><div class="wn">${Hs(w.n)}${w.s ? `<small>${w.s}</small>` : ""}</div><div class="wd">${w.d}</div></div>`;
+const kartuW = (w) => `<div class="${w.c || ""}"><div class="wj">${w.l}</div>${w.n ? `<div class="wn">${Hs(w.n)}${w.s ? `<small>${w.s}</small>` : ""}</div>` : ""}<div class="wd">${Hs(w.d)}</div></div>`;
 const skala = () => innerHeight < 543 ? Math.max(.8, innerHeight / 543) : Math.max(1, Math.min(1.7, innerWidth / 1180, innerHeight / 600));
 const tinggiEfektif = () => innerHeight / skala();
 const pendek = (n) => n.replace("Pelatihan Jarak Jauh", "PJJ");
@@ -585,11 +588,11 @@ const pendek = (n) => n.replace("Pelatihan Jarak Jauh", "PJJ");
 const MET = ["PJJ", "E-Learning", "Klasikal", "Blended"], WM = ["var(--main)", "var(--main2)", "var(--abu)", "var(--tanpa)"];
 const mPJJ = (y) => gv(grup(y, r => r.met), "PJJ"), mEL = (y) => gv(grup(y, r => r.met), "E-Learning"), mKL = (y) => gv(grup(y, r => r.met), "Klasikal");
 const shPJJ = (y) => Math.round(100 * mPJJ(y).n / tot(y).n);
-$("#h1").textContent = `2027 lebih ramping dan fokus: ${rb(T26.n)} → ${rb(T27.n)} angkatan, porsi PJJ ${shPJJ("2026")}% → ${shPJJ("2027")}%`;
+$("#h1").innerHTML = Hs(`2027 lebih ramping: ${rb(T26.n)} → ${rb(T27.n)} angkatan`);
 const w1 = [
-  { l: "Angkatan dirampingkan", n: `${T26.n - T27.n} angkatan`, d: `lebih sedikit: ${rb(T26.n)} menjadi ${rb(T27.n)} (${ub(T26.n, T27.n)}). Desember dikosongkan untuk evaluasi, jadi 2027 tidak punya angkatan Desember.`, c: "utama" },
-  { l: shPJJ("2027") >= shPJJ("2026") ? "PJJ makin dominan" : "Porsi PJJ", n: `${shPJJ("2026")}% → ${shPJJ("2027")}%`, d: `porsi PJJ dari seluruh angkatan. Angkatan PJJ hanya berkurang dari ${rb(mPJJ("2026").n)} menjadi ${rb(mPJJ("2027").n)}, jauh lebih sedikit dibanding metode lain, sehingga di 2027 sekitar ${shPJJ("2027")} dari setiap 100 angkatan adalah PJJ (2026: ${shPJJ("2026")}).` },
-  { l: mEL("2027").n < mEL("2026").n ? "E-Learning berkurang" : "E-Learning bertambah", n: `${mEL("2026").n} → ${mEL("2027").n}`, d: `angkatan E-Learning (${ub(mEL("2026").n, mEL("2027").n)}).`, c: "perhatian" },
+  { l: "Angkatan dirampingkan", n: `${T26.n - T27.n} angkatan`, d: `Jumlah angkatan turun dari ${rb(T26.n)} menjadi ${rb(T27.n)} (${ub(T26.n, T27.n)}). Desember dikosongkan untuk evaluasi dan persiapan tahun selanjutnya.`, c: "utama" },
+  { l: shPJJ("2027") >= shPJJ("2026") ? "PJJ makin dominan" : "Porsi PJJ", n: `${shPJJ("2026")}% → ${shPJJ("2027")}%`, d: `Porsi PJJ dari seluruh angkatan naik dari ${shPJJ("2026")}% menjadi ${shPJJ("2027")}%. Penyebabnya, angkatan PJJ hanya berkurang dari ${rb(mPJJ("2026").n)} menjadi ${rb(mPJJ("2027").n)}, sedangkan metode lain berkurang jauh lebih banyak.` },
+  { l: mEL("2027").n < mEL("2026").n ? "E-Learning berkurang" : "E-Learning bertambah", n: `${mEL("2026").n} → ${mEL("2027").n}`, d: `Angkatan E-Learning ${mEL("2027").n < mEL("2026").n ? "berkurang" : "bertambah"} dari ${mEL("2026").n} menjadi ${mEL("2027").n} (${ub(mEL("2026").n, mEL("2027").n)}).`, c: "perhatian" },
 ];
 $("#wawasan1").innerHTML = w1.map(kartuW).join("");
 const WMY = { "2026": ["#f0913a", "#f6b673", "#fad7ab", "#fdeedd"], "2027": ["#4a8bd1", "#82b1e3", "#b5d2f1", "#e2eefb"] };
@@ -598,11 +601,11 @@ const satuDonut = (y) => {
   const g = grup(y, r => r.met), T = tot(y), arr = MET.map((m, i) => [m, gv(g, m), WM[i]]).filter(([, v]) => v.n > 0);
   const LP = lrPct(arr.map(([, v]) => v.n), T.n), R = 46, C = 2 * Math.PI * R; let a = 0;
   const seg = arr.map(([k, v, w], i) => { const len = v.n / T.n * C; const h = `<circle cx="60" cy="60" r="${R}" stroke="${w}" stroke-width="15" stroke-dasharray="${Math.max(0, len - 1.6)} ${C}" stroke-dashoffset="${-a}" data-tip="<b>${k} ${y}</b>${rb(v.n)} angkatan · ${LP[i]}%"></circle>`; a += len; return h; }).join("");
-  return `<div class="donut"><p class="dj">${y}<span>${y === "2027" ? "tentatif · " : ""}${rb(T.n)} angkatan</span></p><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" stroke="var(--soft)" stroke-width="15"></circle>${seg}</svg><div class="tengah"><strong>${H(LP[0])}%</strong><span>${arr[0][0]}</span></div></div>` +
-    `<ul class="dleg">${arr.map(([k, v, w], i) => `<li><i class="sw" style="background:${w}"></i><span>${k} <span class="muted">· ${rb(v.n)} angkatan</span></span><span class="pv">${LP[i]}%</span></li>`).join("")}</ul></div>`;
+  return `<div class="donut"><p class="dj">${y}<span>${y === "2027" ? "rencana · " : ""}${Hs(rb(T.n))} angkatan</span></p><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" stroke="var(--soft)" stroke-width="15"></circle>${seg}</svg><div class="tengah"><strong>${H(LP[0])}%</strong><span>${arr[0][0]}</span></div></div>` +
+    `<ul class="dleg">${arr.map(([k, v, w], i) => `<li><i class="sw" style="background:${w}"></i><span>${k} <span class="muted">· ${Hs(rb(v.n))} angkatan</span></span><span class="pv">${Hs(LP[i] + "%")}</span></li>`).join("")}</ul></div>`;
 };
 const gambarDonut = () => {
-  $("#ktDonut").textContent = "Bagian angkatan per metode, 2026 dan 2027 berdampingan · PJJ = Pelatihan Jarak Jauh";
+  $("#ktDonut").textContent = "Porsi angkatan menurut metode pelatihan, 2026 (kiri) dan 2027 (kanan) · PJJ = Pelatihan Jarak Jauh";
   $("#donutBox").innerHTML = `<div class="donut-grid dua">${Y.map(satuDonut).join("")}</div>`;
   pasangTip($("#donutBox"), "circle[data-tip]");
 };
@@ -613,24 +616,37 @@ const b26 = bulanAgg("2026"), b27 = bulanAgg("2027");
 const puncak = (a) => a.reduce((bi, v, i) => v.n > a[bi].n ? i : bi, 0), puncakP = (a) => a.reduce((bi, v, i) => v.p > a[bi].p ? i : bi, 0);
 const sepi = (a) => a.slice(0, 11).reduce((bi, v, i) => v.n < a[bi].n ? i : bi, 0);
 const p26 = puncak(b26), p27 = puncak(b27), s26 = sepi(b26), s27 = sepi(b27), q26 = puncakP(b26), q27 = puncakP(b27);
-$("#h2").textContent = p26 === p27 ? `${BLN[p26]} jadi puncak kegiatan di dua tahun; Desember sengaja dibuat lega` : `Puncak kegiatan bergeser dari ${BLN[p26]} (2026) ke ${BLN[p27]} (2027)`;
-const mxB = Math.max(...b26.map(x => x.n), ...b27.map(x => x.n));
-$("#bln").innerHTML = BLNP.map((nm, i) => `<div class="bk" data-tip="<b>${BLN[i]}</b>2026: ${b26[i].n} angkatan<br>2027: ${b27[i].n} angkatan"><div class="bp"><i class="bb b26" style="height:${(100 * b26[i].n / mxB).toFixed(1)}%;--d:${(.15 + i * .07).toFixed(2)}s"><em>${b26[i].n || ""}</em></i><i class="bb b27" style="height:${(100 * b27[i].n / mxB).toFixed(1)}%;--d:${(.2 + i * .07).toFixed(2)}s"><em>${b27[i].n || ""}</em></i></div><span class="bl" style="--d:${(.15 + i * .07).toFixed(2)}s">${nm}</span></div>`).join("");
-pasangTip($("#bln"), ".bk");
+$("#h2").innerHTML = Hs(p26 === p27 ? `${BLN[p26]} jadi bulan tersibuk, Desember untuk evaluasi dan persiapan` : `Puncak kegiatan bergeser dari ${BLN[p26]} (2026) ke ${BLN[p27]} (2027)`);
+const B26 = b26, B27 = b27;
+const bulanAggM = (y, m) => { const a = Array.from({ length: 12 }, () => ({ n: 0, p: 0 })); rows[y].forEach(r => { if (r.met === m) a[+r.m.slice(5, 7) - 1].n++; }); return a; };
+let metB = "semua";
+const gambarBln = () => { const b26 = metB === "semua" ? B26 : bulanAggM("2026", metB), b27 = metB === "semua" ? B27 : bulanAggM("2027", metB);
+const mxB = Math.max(1, ...b26.map(x => x.n), ...b27.map(x => x.n));
+$("#bln").innerHTML = BLNP.map((nm, i) => `<div class="bk${i === p26 ? " sorot puncak" : i === 11 ? " sorot jeda" : ""}" data-tip="<b>${BLN[i]}</b>2026: ${b26[i].n} angkatan<br>2027: ${b27[i].n} angkatan"><div class="bp"><i class="bb b26" style="height:${(100 * b26[i].n / mxB).toFixed(1)}%;--d:${(.15 + i * .07).toFixed(2)}s"><em>${Hs(b26[i].n || "")}</em></i><i class="bb b27" style="height:${(100 * b27[i].n / mxB).toFixed(1)}%;--d:${(.2 + i * .07).toFixed(2)}s"><em>${Hs(b27[i].n || "")}</em></i></div><span class="bl" style="--d:${(.15 + i * .07).toFixed(2)}s">${nm}</span></div>`).join("");
+pasangTip($("#bln"), ".bk"); };
+gambarBln();
 const w2 = [
-  { l: `${BLN[p26]}: bulan tersibuk`, n: `${b26[p26].n} dan ${b27[p27].n}`, d: `angkatan dimulai di ${BLN[p26]} 2026 dan ${BLN[p27]} 2027. Terendah di luar Desember: ${BLN[s26]} (${b26[s26].n} dan ${b27[s27].n}).`, c: "utama" },
-  { l: "Semester I makin padat", n: `${Math.round(100 * b26.slice(0, 6).reduce((s, v) => s + v.n, 0) / T26.n)}% → ${Math.round(100 * b27.slice(0, 6).reduce((s, v) => s + v.n, 0) / T27.n)}%`, d: "bagian angkatan yang dimulai Januari–Juni, 2026 dibanding 2027." },
-  { l: "Desember sengaja dibuat lega", n: `${b26[11].n} angkatan`, d: `di Desember 2026, semuanya insidental. Desember sengaja dikosongkan dari jadwal reguler sebagai ruang jeda evaluasi, dan berlanjut di 2027.` },
+  { l: `${BLN[p26]}: bulan tersibuk`, n: "", d: `Ada ${b26[p26].n} angkatan dimulai di ${BLN[p26]} 2026 dan ${b27[p27].n} angkatan di ${BLN[p27]} 2027, atau rata-rata ${Math.round(b26[p26].n * 7 / 30)} dan ${Math.round(b27[p27].n * 7 / 30)} angkatan baru per minggu. Bulan paling sepi di luar Desember adalah ${BLN[s26]}: ${b26[s26].n} angkatan di 2026 dan ${b27[s27].n} di 2027.`, c: "utama" },
+  { l: b27.slice(0, 6).reduce((s, v) => s + v.n, 0) / T27.n >= b26.slice(0, 6).reduce((s, v) => s + v.n, 0) / T26.n ? "Semester I makin padat" : "Semester I makin longgar", n: `${Math.round(100 * b26.slice(0, 6).reduce((s, v) => s + v.n, 0) / T26.n)}% → ${Math.round(100 * b27.slice(0, 6).reduce((s, v) => s + v.n, 0) / T27.n)}%`, d: (() => { const a = Math.round(100 * b26.slice(0, 6).reduce((s, v) => s + v.n, 0) / T26.n), b = Math.round(100 * b27.slice(0, 6).reduce((s, v) => s + v.n, 0) / T27.n); return `${b >= a ? "Semakin banyak" : "Semakin sedikit"} pelatihan yang diselenggarakan di Semester I: porsi angkatan yang dimulai Januari–Juni ${b >= a ? "naik" : "turun"} dari ${a}% di 2026 menjadi ${b}% di 2027.`; })() },
+  { l: "Desember untuk evaluasi dan persiapan", n: "", d: `Pada Desember 2026 hanya ada ${b26[11].n} angkatan, dan semua pelatihan itu bersifat insidental. Desember memang dikosongkan dari jadwal reguler untuk evaluasi dan persiapan tahun berikutnya, dan pola ini berlanjut di 2027.` },
 ];
-$("#wawasan2").innerHTML = w2.map(kartuW).join("");
+const isiW2 = () => { if (metB === "semua") { $("#wawasan2").innerHTML = w2.map(kartuW).join(""); return; }
+  const m = metB, a = bulanAggM("2026", m), b = bulanAggM("2027", m), n26 = a.reduce((s, v) => s + v.n, 0), n27 = b.reduce((s, v) => s + v.n, 0);
+  const pk = (L) => L.reduce((bi, v, i) => v.n > L[bi].n ? i : bi, 0), k26 = pk(a), k27 = pk(b);
+  const prog = new Map(); rows["2027"].filter(r => r.met === m).forEach(r => prog.set(r.nama, (prog.get(r.nama) || 0) + 1)); const tp = [...prog].sort((x, y) => y[1] - x[1])[0];
+  const c = [{ l: `Angkatan ${m} ${n27 < n26 ? "berkurang" : n27 > n26 ? "bertambah" : "tetap"}`, n: `${n26} → ${n27}`, d: `Kalpem 2027 memuat ${n27} angkatan ${m} Tim Kerja AP01, dibanding ${n26} angkatan di 2026 (${ub(n26, n27)}).`, c: "utama" }];
+  if (n26 && n27) c.push({ l: `${BLN[k27]}: bulan tersibuk ${m}`, n: "", d: k26 === k27 ? `Angkatan ${m} paling banyak dimulai di ${BLN[k27]}: ${a[k26].n} angkatan di 2026 dan ${b[k27].n} angkatan di 2027.` : `Angkatan ${m} paling banyak dimulai di ${BLN[k26]} 2026 (${a[k26].n} angkatan), sedangkan di 2027 puncaknya bergeser ke ${BLN[k27]} (${b[k27].n} angkatan).` });
+  if (tp && n27) c.push({ l: `Program ${m} terbesar di 2027`, n: `${tp[1]} dari ${n27}`, d: `${tp[0]} mengisi ${tp[1]} dari ${n27} angkatan ${m} di 2027.` });
+  $("#wawasan2").innerHTML = c.map(kartuW).join(""); };
+isiW2();
 
 /* ---------- 03 penyelenggara / tim kerja ---------- */
 const rkaki = (leg, sisa) => `<div class="rkaki"><div class="leg">${leg}</div>${sisa}</div>`;
 const LEG = (d) => `<span style="--d:${d.toFixed(2)}s"><i class="sw tipis" style="background:var(--main2)"></i>2026</span><span style="--d:${(d + .12).toFixed(2)}s"><i class="sw tipis" style="background:var(--main)"></i>2027</span>`;
 const rankDua = (el, items, n, satuan) => {
   const top = items.slice(0, n), mx = Math.max(1, ...items.map(i => Math.max(i.a, i.b))), sisa = items.slice(n);
-  el.innerHTML = top.map((p, i) => `<div class="rb dua" style="--d:${(.2 + i * .11).toFixed(2)}s" data-tip="<b>${esc(p.full || p.nm)}</b>2026: ${rb(p.a)} ${satuan}<br>2027: ${rb(p.b)} ${satuan}"><span class="nm">${esc(p.nm)}${p.tag ? `<small>${p.tag}</small>` : ""}</span><span class="t"><i style="width:${(100 * p.a / mx).toFixed(1)}%;background:var(--main2)"></i><i style="width:${(100 * p.b / mx).toFixed(1)}%;background:var(--main)"></i></span><span class="v"><b>${rb(p.a)}</b> → <b>${rb(p.b)}</b></span></div>`).join("") +
-    rkaki(LEG(.3 + top.length * .11), sisa.length ? `<p class="kecil muted lebih" style="--d:${(.54 + top.length * .11).toFixed(2)}s">+${sisa.length} lainnya (${rb(sisa.reduce((s, x) => s + x.a, 0))} → ${rb(sisa.reduce((s, x) => s + x.b, 0))} ${satuan})</p>` : "");
+  el.innerHTML = top.map((p, i) => `<div class="rb dua" style="--d:${(.2 + i * .11).toFixed(2)}s" data-tip="<b>${esc(p.full || p.nm)}</b>2026: ${rb(p.a)} ${satuan}<br>2027: ${rb(p.b)} ${satuan}"><span class="nm">${esc(p.nm)}${p.tag ? `<small>${p.tag}</small>` : ""}</span><span class="t"><i style="width:${(100 * p.a / mx).toFixed(1)}%;background:var(--main2)"></i><i style="width:${(100 * p.b / mx).toFixed(1)}%;background:var(--main)"></i></span><span class="v"><b>${Hs(rb(p.a))}</b> → <b>${Hs(rb(p.b))}</b></span></div>`).join("") +
+    rkaki(LEG(.3 + top.length * .11), sisa.length ? `<p class="kecil muted lebih" style="--d:${(.54 + top.length * .11).toFixed(2)}s">${Hs(`+${sisa.length} lainnya (${rb(sisa.reduce((s, x) => s + x.a, 0))} → ${rb(sisa.reduce((s, x) => s + x.b, 0))} ${satuan})`)}</p>` : "");
   pasangTip(el, ".rb");
 };
 const unit = (nm) => { const x = grup("2026", r => r.pny), z = grup("2027", r => r.pny); return { nm, a: gv(x, nm).n, b: gv(z, nm).n, pa: gv(x, nm).p, pb: gv(z, nm).p }; };
@@ -642,27 +658,27 @@ const TIM = [...new Set(rows["2026"].map(r => r.tim))].sort().map(nm => { const 
 const tm = (k) => TIM.find(t => t.nm.endsWith(k)) || { a: 0, b: 0, pa: 0, pb: 0, nm: k };
 const WS = {
   pny: [
-    { l: "Pusdiklat AP", n: `${PAP.a} → ${PAP.b}`, d: `angkatan yang diselenggarakan sendiri (${ub(PAP.a, PAP.b)}).`, c: "utama" },
-    { l: `${BDK.length} BDK bersama-sama`, n: `${sb.a} → ${sb.b}`, d: `angkatan (${ub(sb.a, sb.b)}). ${BDK.filter(u => u.b < u.a).length} BDK turun, ${BDK.filter(u => u.b === u.a).length} tetap.` },
-    { l: "Jatah BDK 2027 diseragamkan", n: `${Math.min(...bdk27)}–${Math.max(...bdk27)}`, d: `angkatan per BDK di 2027, dibanding ${Math.min(...bdk26)}–${Math.max(...bdk26)} di 2026.` },
+    { l: "Pusdiklat AP", n: `${PAP.a} → ${PAP.b}`, d: `Pusdiklat AP menyelenggarakan sendiri ${PAP.a} angkatan di 2026 dan ${PAP.b} angkatan di 2027 (${ub(PAP.a, PAP.b)}).`, c: "utama" },
+    { l: `${BDK.length} BDK bersama-sama`, n: `${sb.a} → ${sb.b}`, d: `Seluruh BDK menyelenggarakan ${sb.a} angkatan di 2026 dan ${sb.b} angkatan di 2027 (${ub(sb.a, sb.b)}). Jumlah angkatan di ${BDK.filter(u => u.b < u.a).length} BDK berkurang, sedangkan di ${BDK.filter(u => u.b === u.a).length} BDK tetap.` },
+    { l: "Jatah BDK 2027 diseragamkan", n: `${Math.min(...bdk27)}–${Math.max(...bdk27)}`, d: `Setiap BDK menyelenggarakan ${Math.min(...bdk27)}–${Math.max(...bdk27)} angkatan di 2027, sedangkan di 2026 jumlahnya bervariasi antara ${Math.min(...bdk26)} dan ${Math.max(...bdk26)} angkatan.` },
   ],
   tim: [
-    { l: "Tim Kerja AP01", n: `${tm("AP01").a} → ${tm("AP01").b}`, d: `angkatan (${ub(tm("AP01").a, tm("AP01").b)}), termasuk yang diselenggarakan BDK.`, c: "perhatian" },
-    { l: "Tim Kerja AP03", n: `${tm("AP03").a} → ${tm("AP03").b}`, d: `angkatan (${ub(tm("AP03").a, tm("AP03").b)}).`, c: "utama" },
-    { l: "Tim Kerja AP02 dan AP04", n: `${ub(tm("AP02").a, tm("AP02").b)} dan ${ub(tm("AP04").a, tm("AP04").b)}`, d: `angkatan AP02 ${tm("AP02").a} menjadi ${tm("AP02").b}, AP04 ${tm("AP04").a} menjadi ${tm("AP04").b}.` },
+    { l: "Tim Kerja AP01", n: `${tm("AP01").a} → ${tm("AP01").b}`, d: `Tim Kerja AP01 mengampu ${tm("AP01").a} angkatan di 2026 dan ${tm("AP01").b} angkatan di 2027 (${ub(tm("AP01").a, tm("AP01").b)}), termasuk angkatan yang diselenggarakan BDK.`, c: "perhatian" },
+    { l: "Tim Kerja AP03", n: `${tm("AP03").a} → ${tm("AP03").b}`, d: `Tim Kerja AP03 mengampu ${tm("AP03").a} angkatan di 2026 dan ${tm("AP03").b} angkatan di 2027 (${ub(tm("AP03").a, tm("AP03").b)}).`, c: "utama" },
+    { l: "Tim Kerja AP02 dan AP04", n: `${ub(tm("AP02").a, tm("AP02").b)} dan ${ub(tm("AP04").a, tm("AP04").b)}`, d: `Angkatan Tim Kerja AP02 berubah dari ${tm("AP02").a} menjadi ${tm("AP02").b}, sedangkan AP04 dari ${tm("AP04").a} menjadi ${tm("AP04").b}.` },
   ],
 };
 let modeS = "pny";
 const gambarSiapa = () => {
   const n = tinggiEfektif() < 680 ? 5 : 7;
   if (modeS === "pny") {
-    $("#ktSiapa").textContent = "Angkatan per penyelenggara, 2026 dan 2027 · Pusdiklat AP dan 11 BDK (Balai Diklat Keuangan)";
+    $("#ktSiapa").textContent = `Jumlah angkatan per penyelenggara, 2026 dan 2027 · Pusdiklat AP dan ${BDK.length} BDK (Balai Diklat Keuangan)`;
     rankDua($("#rankSiapa"), PNY.slice().sort((x, y) => y.a - x.a), PNY.length, "angkatan");
-    $("#h3").textContent = `Pusdiklat AP berkurang ${PAP.a - PAP.b} angkatan, semua BDK diseragamkan ${Math.min(...bdk27)}–${Math.max(...bdk27)} angkatan`;
+    $("#h3").innerHTML = Hs(`Angkatan di Pusdiklat AP berkurang ${PAP.a - PAP.b}, setiap BDK mendapat ${Math.min(...bdk27)}–${Math.max(...bdk27)} angkatan`);
   } else {
     $("#ktSiapa").textContent = "Angkatan per Tim Kerja, 2026 dan 2027 · termasuk yang diselenggarakan BDK";
     rankDua($("#rankSiapa"), TIM.slice().sort((x, y) => y.a - x.a), 7, "angkatan");
-    $("#h3").textContent = `Tim Kerja AP01 paling banyak berkurang: ${tm("AP01").a} menjadi ${tm("AP01").b} angkatan (${ub(tm("AP01").a, tm("AP01").b)})`;
+    $("#h3").innerHTML = Hs(`Tim Kerja AP01 paling banyak berkurang: ${tm("AP01").a} menjadi ${tm("AP01").b} angkatan (${ub(tm("AP01").a, tm("AP01").b)})`);
   }
   $("#wawasan3").innerHTML = WS[modeS].map(kartuW).join("");
   const rs = $("#rankSiapa"); rs.classList.toggle("gulir", modeS === "pny"); rs.scrollTop = 0; rs.classList.toggle("habis", rs.scrollHeight <= rs.clientHeight + 2);
@@ -678,13 +694,13 @@ const topProg = PGL.slice().sort((x, y) => y.a + y.b - x.a - x.b);
 const top3 = topProg.slice(0, 3), s3a = top3.reduce((s, x) => s + x.a, 0), s3b = top3.reduce((s, x) => s + x.b, 0);
 const nBaru = PGL.filter(g => g.a === 0).length, nHilang = PGL.filter(g => g.b === 0).length;
 const manaj = PGL.find(g => /Level Manajerial/.test(g.nm) && /Sertifikasi Penyusun RKA/.test(g.nm)), ppk = PGL.find(g => g.full === "Pelatihan Jarak Jauh Pejabat Pembuat Komitmen");
-$("#h4").textContent = `Tiga program PJJ andalan jadi ${Math.round(100 * s3b / T27.n)}% angkatan 2027 (2026: ${Math.round(100 * s3a / T26.n)}%)`;
+$("#h4").innerHTML = Hs(`Tiga program terbesar mengisi ${Math.round(100 * s3b / T27.n)}% angkatan 2027, ${s3b / T27.n >= s3a / T26.n ? "naik" : "turun"} dari ${Math.round(100 * s3a / T26.n)}% di 2026`);
 $("#ktProg").textContent = `Angkatan per program, 2026 dan 2027 · ${PGL.length} program berbeda · urut angkatan terbanyak (2026 + 2027)`;
 const gambarProg = () => rankDua($("#rankProg"), topProg, mob ? (innerHeight < 780 ? 5 : 6) : tinggiEfektif() < 680 ? 5 : 7, "angkatan");
 $("#wawasan4").innerHTML = [
-  { l: "Program yang berbeda berkurang", n: `${new Set(rows["2026"].map(r => kunciN(r.nama))).size} → ${new Set(rows["2027"].map(r => kunciN(r.nama))).size}`, d: "jenis program (nama sama dihitung satu), dari 2026 ke 2027.", c: "utama" },
-  { l: "Ganti program", n: `${nBaru} baru, ${nHilang} hilang`, d: `${nBaru} program hanya ada di Kalpem 2027, ${nHilang} program 2026 tidak muncul lagi (nama persis sama).` },
-  { l: "RKA Level Manajerial nyaris hilang", n: `${manaj.a} → ${manaj.b}`, d: "angkatan E-Learning Pembekalan dan Sertifikasi Penyusun RKA Level Manajerial.", c: "perhatian" },
+  { l: "Program yang berbeda berkurang", n: `${new Set(rows["2026"].map(r => kunciN(r.nama))).size} → ${new Set(rows["2027"].map(r => kunciN(r.nama))).size}`, d: `Jumlah program pelatihan turun dari ${new Set(rows["2026"].map(r => kunciN(r.nama))).size} di 2026 menjadi ${new Set(rows["2027"].map(r => kunciN(r.nama))).size} di 2027. Program dengan nama yang sama dihitung satu.`, c: "utama" },
+  { l: "Ganti program", n: `${nBaru} baru, ${nHilang} hilang`, d: `Sebanyak ${nBaru} program baru muncul di Kalpem 2027, sedangkan ${nHilang} program 2026 tidak diselenggarakan lagi di 2027.` },
+  { l: "RKA Level Manajerial nyaris hilang", n: `${manaj.a} → ${manaj.b}`, d: `Angkatan E-Learning Pembekalan dan Sertifikasi Penyusun RKA Level Manajerial berkurang dari ${manaj.a} menjadi ${manaj.b}.`, c: "perhatian" },
 ].map(kartuW).join("");
 
 /* ---------- 05 daftar lengkap ---------- */
@@ -710,11 +726,11 @@ $("#cari").addEventListener("input", (e) => { kata = e.target.value; gambarDafta
 /* ---------- toggle & sumber ---------- */
 const pasangSeg = (id, fn) => $$(id + " button").forEach(b => b.onclick = () => { $$(id + " button").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.m); });
 const nSelesai = rows["2026"].filter(r => r.m > D.dibuat).length, nNol = rows["2026"].filter(r => !r.p).length;
-$("#sumber").innerHTML = `Sumber: Kalender Pembelajaran (Kalpem) Pusdiklat AP 2026 (Revisi 28) dan 2027 (tentatif) · hanya Tim Kerja AP01, termasuk angkatan yang diselenggarakan BDK · data s.d. ${tglData} · <a href="#metode" id="keMetode">cara hitung ↓</a>`;
+$("#sumber").innerHTML = `Sumber: Kalender Pembelajaran (Kalpem) Pusdiklat AP 2026 (Revisi 28) dan rencana 2027 · hanya Tim Kerja AP01, termasuk angkatan yang diselenggarakan BDK · data s.d. ${tglData} · <a href="#metode" id="keMetode">cara hitung ↓</a>`;
 $("#keMetode").onclick = (e) => { e.preventDefault(); const d = $("footer details"); d.open = true; d.scrollIntoView({ behavior: "smooth" }); };
 $("#metode").innerHTML = [
   "Satu angkatan = satu baris di sheet Kalpem; kelas paralel dalam satu angkatan dihitung sekali. Tanggal = tanggal mulai dan akhir menurut Kalpem.",
-  `Kalpem 2026 berstatus Revisi 28 dan memuat seluruh angkatan setahun; ${nSelesai} angkatan di antaranya dijadwalkan sesudah ${tglData}. Kalpem 2027 masih tentatif dan baru memuat angkatan sampai November.`,
+  `Kalpem 2026 berstatus Revisi 28 dan memuat seluruh angkatan setahun; ${nSelesai} angkatan di antaranya dijadwalkan sesudah ${tglData}. Kalpem 2027 berisi rencana angkatan sampai November; Desember dikosongkan untuk evaluasi.`,
   "Metode: PJJ, E-Learning, dan Blended menurut kolom Metode; Klasikal mencakup pelatihan klasikal serta workshop/lokakarya.",
   "Program disamakan lewat nama persis (huruf besar-kecil dan spasi diabaikan). Penulisan BDK Cimahi yang ganda di Kalpem 2027 digabung.",
   "Persen pada donat dibulatkan; jumlahnya selalu 100%.",
@@ -726,6 +742,7 @@ if (mob) $$(".hal .blok").forEach(b => { const kartu = $$(".kol>.isi", b); if (k
 
 gambarDonut(); gambarSiapa(); gambarProg(); gambarDaftar();
 pasangSeg("#segSiapa", (m) => { modeS = m; gambarSiapa(); ulangIsi($("#hal-3 .blok")); });
+pasangSeg("#segBln", (m) => { metB = m; gambarBln(); isiW2(); ulangIsi($("#hal-2 .blok")); });
 pasangSeg("#segTimD", (m) => { timD = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
 pasangSeg("#segDaftar", (m) => { tahunL = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
 
@@ -733,7 +750,7 @@ pasangSeg("#segDaftar", (m) => { tahunL = m; gambarDaftar(); ulangIsi($("#hal-da
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const ukur = () => { document.documentElement.style.setProperty("--z", mob ? 1 : skala().toFixed(3)); document.documentElement.style.setProperty("--zl", mob ? 1 : Math.max(1, skala()).toFixed(3)); document.documentElement.style.setProperty("--vh", (mob ? $("#layar").clientHeight : innerHeight) + "px");
   $$(".blok.lihat").forEach(h => { const lama = performance.now() - h._t > 4000; if (lama) h.classList.add("tenang"); hitungSemua(h, lama); }); };
-const detik = (n) => { const el = n.closest("[style*='--d']"); const v = el ? getComputedStyle(el).getPropertyValue("--d").trim() : ""; return !v ? 150 : parseFloat(v) * (v.endsWith("ms") ? 1 : 1000) || 0; };
+const detik = (n) => { const el = n.closest("[style*='--d'], .wawasan > div"); const v = el ? getComputedStyle(el).getPropertyValue("--d").trim() : ""; return !v ? 150 : parseFloat(v) * (v.endsWith("ms") ? 1 : 1000) || 0; };
 const hitung = (n) => { const to = +n.dataset.n, D2 = 1100, id = n._id = (n._id || 0) + 1; n.textContent = "0";
   setTimeout(() => { if (n._id !== id) return; const t0 = performance.now(), lama = n.closest("#judul") ? 1200 : D2; const f = () => { if (n._id !== id) return; const k = Math.min(1, (performance.now() - t0) / lama), e = 1 - Math.pow(1 - k, 3); n.textContent = fm(n, to * e); if (k < 1) setTimeout(f, 16); }; f(); }, detik(n)); };
 const isiAkhir = (n) => { n._id = (n._id || 0) + 1; n.textContent = fm(n, +n.dataset.n); };
@@ -787,7 +804,8 @@ if (!mob) {
   window.__jfaaWheel = (ev) => {
     if (Math.abs(ev.deltaX) > 2 * Math.abs(ev.deltaY) && ev.timeStamp - tRoda > 120) return;
     if (ev.ctrlKey) return;
-    { const g = ev.target.closest && ev.target.closest(".gulir"); if (g && g.scrollHeight > g.clientHeight + 1) { const naik = ev.deltaY < 0, bisa = naik ? g.scrollTop > 0 : g.scrollTop + g.clientHeight < g.scrollHeight - 1; if (bisa) { tRoda = ev.timeStamp; return; } } }
+    const gm0 = ev.target.closest && ev.target.closest(".gulir"), gm = gm0 && gm0.scrollHeight > gm0.clientHeight + 1 ? gm0 : null;
+    if (gm) { const naik = ev.deltaY < 0, bisa = naik ? gm.scrollTop > 0 : gm.scrollTop + gm.clientHeight < gm.scrollHeight - 1; if (bisa) { tRoda = ev.timeStamp; gm._tGulir = ev.timeStamp; kunciR = true; return; } }
     if (ev.target.closest && ev.target.closest("footer details[open]")) return;
     const now = ev.timeStamp, turun = ev.deltaY > 0, d = Math.abs(ev.deltaY);
     const ekor = lepas >= 1 && d <= 3 && now - tRoda < 1200;
@@ -802,7 +820,7 @@ if (!mob) {
     if (d > 0) dPrevN = dn;
     tRoda = now;
     if (kunciR) { ev.preventDefault(); return; }
-    ev.preventDefault(); if (baru) { kunciR = true; go(turun ? 1 : -1); } };
+    ev.preventDefault(); if (baru) { kunciR = true; if (gm && ev.timeStamp - (gm._tGulir || 0) < 450) { gm._tGulir = ev.timeStamp; return; } go(turun ? 1 : -1); } };
   document.addEventListener("wheel", window.__jfaaWheel, { passive: false });
   if (window.__jfaaKey) document.removeEventListener("keydown", window.__jfaaKey);
   window.__jfaaKey = (e) => { if (e.ctrlKey || e.altKey || e.metaKey || (e.target.closest && e.target.closest("input,textarea,select,button,summary"))) return;
