@@ -445,6 +445,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}
 .donut-grid.dua{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .donut-grid.dua .donut{justify-content:flex-start;gap:12px}
 .bk.puncak .bl,.bk.jeda .bl{font-weight:800;font-size:14px;letter-spacing:.02em}.bk.puncak .bl{color:var(--main)}.bk.jeda .bl{color:var(--gold)}
+.chip-thn{display:inline-flex;gap:2px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}.chip-thn button{font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);background:transparent;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .2s,background .2s}.chip-thn button[aria-pressed="true"]{background:var(--main3)}.chip-thn button[aria-pressed="false"]{opacity:.4}.chip-thn button[aria-pressed="false"] .sw{background:transparent!important;outline:1px solid var(--muted)}
 @media (max-width:700px){.bk.puncak .bl,.bk.jeda .bl{font-size:11.5px}}
 #rankSiapa.gulir{justify-content:flex-start;gap:clamp(8px,1.5vh,13px);padding-right:10px;--pudar:44px}
 .donut-grid.dua .donut .ring{flex:none;width:clamp(180px,calc(38vh / var(--z)),260px);height:clamp(180px,calc(38vh / var(--z)),260px)}
@@ -485,7 +486,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}
 <section class="hal" id="hal-2"><div class="wrap"><div class="blok">
   <div class="bab"><span class="bab-n">02</span><span class="bab-l">Ritme per bulan</span><span class="bab-g"></span></div>
   <div class="atas"><h2 id="h2"></h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="segThnB" role="group" aria-label="Pilih tahun"><button aria-pressed="true" data-m="dua">2026 &amp; 2027</button><button aria-pressed="false" data-m="2026">2026</button><button aria-pressed="false" data-m="2027">2027</button></div><div class="seg" id="segBln" role="group" aria-label="Pilih metode pelatihan"><button aria-pressed="true" data-m="semua">Semua</button><button aria-pressed="false" data-m="PJJ">PJJ</button><button aria-pressed="false" data-m="E-Learning">E-Learning</button></div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><div class="chip-thn" id="segThnB" role="group" aria-label="Pilih tahun (bisa keduanya)"><button aria-pressed="true" data-m="2026"><i class="sw" style="background:var(--main2)"></i>2026</button><button aria-pressed="true" data-m="2027"><i class="sw" style="background:var(--main)"></i>2027</button></div><div class="seg" id="segBln" role="group" aria-label="Pilih metode pelatihan"><button aria-pressed="true" data-m="semua">Semua</button><button aria-pressed="false" data-m="PJJ">PJJ</button><button aria-pressed="false" data-m="E-Learning">E-Learning</button></div></div></div>
   <div class="kol" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)">
     <div class="isi muncul"><div class="ktbaris rkaki"><p class="kt muted" style="font-size:12.5px;font-weight:400">Angkatan yang dimulai tiap bulan, 2026 dan 2027</p><div class="leg"><span style="--d:1.2s"><i class="sw" style="background:var(--main2)"></i>2026</span><span style="--d:1.35s"><i class="sw" style="background:var(--main)"></i>2027</span></div></div><div class="bln" id="bln"></div></div>
     <div class="isi muncul wawasan" id="wawasan2"></div>
@@ -746,7 +747,7 @@ if (mob) $$(".hal .blok").forEach(b => { const kartu = $$(".kol>.isi", b); if (k
 
 gambarDonut(); gambarSiapa(); gambarProg(); gambarDaftar();
 pasangSeg("#segSiapa", (m) => { modeS = m; gambarSiapa(); ulangIsi($("#hal-3 .blok")); });
-pasangSeg("#segThnB", (m) => { thnB = m; gambarBln(); ulangIsi($("#hal-2 .blok")); });
+$$("#segThnB button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") === "true", lain = $$("#segThnB button").find(x => x !== b); if (on && lain.getAttribute("aria-pressed") !== "true") return; b.setAttribute("aria-pressed", !on); const p = $$("#segThnB button").filter(x => x.getAttribute("aria-pressed") === "true").map(x => x.dataset.m); thnB = p.length === 2 ? "dua" : p[0]; gambarBln(); ulangIsi($("#hal-2 .blok")); });
 pasangSeg("#segBln", (m) => { metB = m; gambarBln(); isiW2(); ulangIsi($("#hal-2 .blok")); });
 pasangSeg("#segTimD", (m) => { timD = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
 pasangSeg("#segDaftar", (m) => { tahunL = m; gambarDaftar(); ulangIsi($("#hal-daftar .blok")); });
